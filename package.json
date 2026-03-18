@@ -1,0 +1,23 @@
+{
+  "name": "library-management-patterns",
+  "version": "1.0.0",
+  "description": "Learn design patterns through refactoring a flawed library management system",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/index.js",
+    "library": "npm run build && node dist/index.js",
+    "test": "jest",
+    "clean": "rm -rf dist"
+  },
+  "keywords": ["design-patterns", "refactoring", "learning"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/jest": "^29.0.0",
+    "jest": "^29.0.0",
+    "ts-jest": "^29.0.0",
+    "typescript": "^5.0.0"
+  }
+}
