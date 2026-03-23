@@ -1,53 +1,124 @@
-// TODO: Exercise 4 - Strategy Pattern
-//
-// Current Problem:
-// - Massive if/else chains for different member types
-// - Borrow rules and fine calculation are hardcoded
-// - Adding new member types requires modifying multiple methods
-//
-// Your Task:
-// 1. Create BorrowStrategy interface
-// 2. Implement StudentBorrowStrategy, FacultyBorrowStrategy, GuestBorrowStrategy
-// 3. Create BorrowStrategyFactory
-// 4. Refactor LibraryManager to use strategies
-//
-// Hints:
-// - Each strategy should encapsulate ALL rules for that member type
-// - Think about what methods the strategy interface needs
-// - Consider how to handle error messages
-//
-// Reference: docs/exercises/04-strategy-pattern.md
-
 import { Member } from '../core/types';
 
 export interface BorrowStrategy {
-  // TODO: Define strategy interface
-  // Consider: canBorrow, getMaxBooks, getBorrowPeriodDays, calculateFine
+  calculateFine(daysLate: number): number;
+  getMaxBooks(): number;
+  canBorrow(member: Member): boolean;
+  getBorrowPeriodDays(): number;
+  getErrorMessage(member: Member): string;
+
 }
 
 export class StudentBorrowStrategy implements BorrowStrategy {
-  // TODO: Implement student-specific rules
-  // - Max 3 books
-  // - 14 day borrow period
-  // - $2/day fine
-  // - Cannot borrow with outstanding fines
+  protected finePerDay: number;
+  protected maxBooks: number;
+  protected borrowPeriodDays: number;
+
+  constructor() {
+    this.finePerDay = 2;
+    this.maxBooks = 3;
+    this.borrowPeriodDays = 14;
+
+  }
+  calculateFine(daysLate: number): number {
+    return daysLate * this.finePerDay;  
+  }
+  getMaxBooks(): number {
+    return this.maxBooks;
+  }
+  canBorrow(member: Member): boolean {
+    return member.borrowedBooks.length < this.maxBooks && member.fines === 0;
+  }
+  getBorrowPeriodDays(): number {
+    return this.borrowPeriodDays;
+  }
+  getErrorMessage(member: Member): string {
+    if (member.borrowedBooks.length >= this.maxBooks) {
+      return `Students can only borrow ${this.maxBooks} books`;
+    }
+    if (member.fines > 0) {
+      return 'Clear your fines before borrowing';
+    }
+    return 'Cannot borrow';
+  }
 }
 
 export class FacultyBorrowStrategy implements BorrowStrategy {
-  // TODO: Implement faculty-specific rules
-  // - Max 10 books
-  // - 60 day borrow period
-  // - $1/day fine
+  protected finePerDay: number;
+  protected maxBooks: number;
+  protected borrowPeriodDays: number;
+
+  constructor() {
+    this.finePerDay = 1;
+    this.maxBooks = 10;
+    this.borrowPeriodDays = 60;
+
+  }
+  calculateFine(daysLate: number): number {
+    return daysLate * this.finePerDay;  
+  }
+  getMaxBooks(): number {
+    return this.maxBooks;
+  }
+  getBorrowPeriodDays(): number {
+    return this.borrowPeriodDays;
+  }
+  canBorrow(member: Member): boolean {
+    return member.borrowedBooks.length < this.maxBooks;
+  }
+  getErrorMessage(member: Member): string {
+    if (member.borrowedBooks.length >= this.maxBooks) {
+      return `Faculty can only borrow ${this.maxBooks} books`;
+    }
+    return 'Cannot borrow';
+  }
 }
 
 export class GuestBorrowStrategy implements BorrowStrategy {
-  // TODO: Implement guest-specific rules
-  // - Max 1 book
-  // - 7 day borrow period
-  // - $5/day fine
-  // - Cannot borrow with outstanding fines
+  protected finePerDay: number;
+  protected maxBooks: number;
+  protected borrowPeriodDays: number;
+
+  constructor() {
+    this.finePerDay = 5;
+    this.maxBooks = 1;
+    this.borrowPeriodDays = 7;
+
+  }
+  calculateFine(daysLate: number): number {
+    return daysLate * this.finePerDay;  
+  }
+  getMaxBooks(): number {
+    return this.maxBooks;
+  }
+  canBorrow(member: Member): boolean {
+    return member.borrowedBooks.length < this.maxBooks && member.fines === 0;
+  }
+  getBorrowPeriodDays(): number {
+    return this.borrowPeriodDays;
+  }
+  getErrorMessage(member: Member): string {
+    if (member.borrowedBooks.length >= this.maxBooks) {
+      return `Guests can only borrow ${this.maxBooks} book`;
+    }
+    if (member.fines > 0) {
+      return 'Clear your fines before borrowing';
+    }
+    return 'Cannot borrow';
+  }
 }
 
 export class BorrowStrategyFactory {
-  // TODO: Create factory to return appropriate strategy
+  static create(memberType: string): BorrowStrategy {
+    switch(memberType) {
+      case 'student':
+        return new StudentBorrowStrategy();
+      case 'faculty':
+        return new FacultyBorrowStrategy();
+      case 'guest':
+        return new GuestBorrowStrategy();
+      default:
+        throw new Error(`Unknown member type: ${memberType}`);
+    }
+  }
 }

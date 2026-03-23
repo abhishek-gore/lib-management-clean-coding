@@ -26,3 +26,9 @@ export interface Transaction {
   dueDate?: Date;
   fine?: number;
 }
+
+export enum MemberType {
+  Student = 'student',
+  Faculty = 'faculty',
+  Guest = 'guest'
+}

@@ -1,30 +1,46 @@
 // TODO: Exercise 1 - Factory Pattern
-// 
-// Current Problem:
-// - ID generation logic is duplicated across LibraryManager
-// - Object creation is scattered and inconsistent
-//
-// Your Task:
-// 1. Create IdFactory to centralize ID generation
-// 2. Create BookFactory to create Book objects
-// 3. Create MemberFactory to create Member objects
-// 4. Refactor LibraryManager to use these factories
-//
-// Hints:
-// - Consider using UUID for more robust IDs
-// - Factories should handle validation
-// - Think about how to make factories testable
-//
-// Reference: docs/exercises/01-factory-pattern.md
 
+import { v4 as uuid } from "uuid";
+import { validateAddBookInput } from "../validations/book";
+import { Book, Member, MemberType } from "../core/types";
+import { validateMemberInput } from "../validations/member";
 export class IdFactory {
-  // TODO: Implement ID generation methods
+  static generateBookId(): string {
+    return "BOOK-" + uuid();
+  }
+
+  static generateMemberId(): string {
+    return "MEM-" + uuid();
+  }
+
+  static generateTransactionId(): string {
+    return "TRAN-" + uuid();
+  }
 }
 
 export class BookFactory {
-  // TODO: Implement book creation with validation
+  static create(title: string, author: string, isbn: string): Book {
+    validateAddBookInput({ title, author, isbn });
+    return {
+      id: IdFactory.generateBookId(),
+      title,
+      author,
+      isbn,
+      status: "available",
+    };
+  }
 }
 
 export class MemberFactory {
-  // TODO: Implement member creation with validation
+  static createMember(name: string, email: string, type: MemberType): Member {
+    validateMemberInput({ name, email, type });
+    return {
+      id: IdFactory.generateMemberId(),
+      name,
+      email,
+      type,
+      borrowedBooks: [],
+      fines: 0,
+    };
+  }
 }
